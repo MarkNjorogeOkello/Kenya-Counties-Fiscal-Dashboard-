@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenya County Fiscal Sustainability Dashboard | Mark Njoroge Okello</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0f1e;--card:#1e293b;--border:#334155;--accent:#38bdf8;--green:#4ade80;--amber:#fbbf24;--rose:#f87171;--text:#e2e8f0;--muted:#94a3b8}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.hero{background:linear-gradient(135deg,#0c1e4a 0%,#0a3a5c 50%,#0c4a3a 100%);padding:24px 28px 18px;border-bottom:2px solid #1e3a8a}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.hero-title h1{font-size:1.3rem;font-weight:800;color:#fff;line-height:1.3}
+.hero-title p{font-size:.76rem;color:#7dd3fc;margin-top:3px}
+.author-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 14px;text-align:right;min-width:230px}
+.author-box .name{font-size:.88rem;font-weight:700;color:#fff}
+.author-box .role{font-size:.7rem;color:#7dd3fc;line-height:1.5}
+.author-box a{color:#38bdf8;font-size:.68rem;text-decoration:none}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.kpi{background:rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;min-width:130px}
+.kpi .v{font-size:1.2rem;font-weight:800;color:#fff}
+.kpi .l{font-size:.66rem;color:#bae6fd;text-transform:uppercase;letter-spacing:.4px}
+.kpi .c{font-size:.72rem;margin-top:2px}
+.tabs{display:flex;gap:2px;padding:12px 28px 0;background:#131c2e;border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:8px 13px;border-radius:7px 7px 0 0;font-size:.76rem;font-weight:600;cursor:pointer;color:var(--muted);border:none;background:transparent;white-space:nowrap;transition:.15s}
+.tab.active{background:var(--bg);color:var(--accent);border-top:2px solid var(--accent)}
+.panel{display:none;padding:20px 28px}
+.panel.active{display:block}
+.card{background:var(--card);border-radius:10px;padding:16px;margin-bottom:16px;border:1px solid var(--border)}
+.card h3{font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:800px){.grid2,.grid3{grid-template-columns:1fr}}
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.73rem}
+th{background:#1e3a8a;color:#bae6fd;padding:8px 9px;text-align:left;position:sticky;top:0;z-index:2;white-space:nowrap}
+th.r{text-align:right}
+td{padding:7px 9px;border-bottom:1px solid #1a2540;vertical-align:middle}
+tr:nth-child(even) td{background:#172035}
+td.r{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:.66rem;font-weight:700}
+.b1{background:#1e3a8a;color:#93c5fd}.b2{background:#14532d;color:#86efac}
+.b3{background:#713f12;color:#fde68a}.b4{background:#7f1d1d;color:#fca5a5}
+.bR{background:#1e3a8a;color:#bae6fd;font-size:.66rem}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+input[type=text],select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-size:.76rem}
+input[type=text]{width:200px}
+.btn{background:#0891b2;color:#fff;border:none;border-radius:7px;padding:7px 14px;font-size:.76rem;font-weight:600;cursor:pointer}
+.btn:hover{background:#0e7490}
+.btn.g{background:#16a34a}.btn.g:hover{background:#15803d}
+.s-meter{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:4px}
+.s-fill{height:100%;border-radius:4px}
+.note{background:var(--card);border-left:3px solid var(--amber);padding:9px 12px;border-radius:0 7px 7px 0;font-size:.71rem;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.note strong{color:var(--amber)}
+.r-card{background:var(--card);border-radius:10px;padding:14px;border:1px solid var(--border)}
+.r-card h4{font-size:.8rem;font-weight:700;margin-bottom:8px}
+.r-stat{font-size:.7rem;color:var(--muted);margin:2px 0}
+.verdict{border-radius:10px;padding:14px;margin-bottom:12px}
+.v-red{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3)}
+/* LEAFLET DARK THEME */
+.leaflet-popup-content-wrapper{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.leaflet-popup-tip{background:#1e293b}
+.leaflet-popup-close-button{color:#94a3b8!important}
+.leaflet-container{background:#0a0f1e}
+.map-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.71rem;color:var(--muted)}
+.leg-item{display:inline-flex;align-items:center;gap:4px}
+.leg-box{width:13px;height:13px;border-radius:3px;display:inline-block;flex-shrink:0}
+#mapLoadMsg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(30,41,59,.95);padding:20px 30px;border-radius:10px;color:var(--muted);font-size:.8rem;text-align:center;border:1px solid var(--border);z-index:1000;display:none}
+.map-wrap{position:relative}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-top">
+    <div class="hero-title">
+      <h1>🇰🇪 Kenya County Fiscal Sustainability &amp; OSR Dashboard</h1>
+      <p>Six-Year Comparative Analysis · FY 2019/20 – FY 2024/25 · Source: Office of the Controller of Budget (OCOB)</p>
+    </div>
+    <div class="author-box">
+      <div class="name">Mark Njoroge Okello, CPA</div>
+      <div class="role">Head of Finance–Africa | Medtronic LABS<br>Nairobi, Kenya</div>
+      <a href="https://www.linkedin.com/in/mark-njoroge-okello/" target="_blank">🔗 linkedin.com/in/mark-njoroge-okello</a>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">Ksh 67.3B</div><div class="l">FY 2024/25 Total OSR</div><div class="c" style="color:var(--green)">▲ +14.2% YoY (total OSR)</div></div>
+    <div class="kpi"><div class="v">~Ksh 387B</div><div class="l">Equitable Share 2024/25</div><div class="c" style="color:var(--amber)">~82% of county revenue</div></div>
+    <div class="kpi"><div class="v">13.7%</div><div class="l">OSR Self-Sufficiency</div><div class="c" style="color:var(--rose)">Target: 30% for viability</div></div>
+    <div class="kpi"><div class="v">3 of 47</div><div class="l">Fiscally Viable Counties</div><div class="c" style="color:var(--amber)">↑ from 2 in FY 2023/24</div></div>
+    <div class="kpi"><div class="v">~2040+</div><div class="l">Nat'l Sustainability ETA</div><div class="c" style="color:var(--amber)">At adjusted CAGR ~5–6%</div></div>
+    <div class="kpi"><div class="v">77%</div><div class="l">Target Achievement</div><div class="c" style="color:var(--rose)">Missed by Ksh 20.4B</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview',this)">📊 National Overview</button>
+  <button class="tab" onclick="showTab('map',this)">🗺️ County Map</button>
+  <button class="tab" onclick="showTab('regions',this)">📍 Regional Analysis</button>
+  <button class="tab" onclick="showTab('rankings',this)">🏆 County Rankings</button>
+  <button class="tab" onclick="showTab('sustainability',this)">♻️ Sustainability</button>
+  <button class="tab" onclick="showTab('budget',this)">💰 Budget Financing</button>
+  <button class="tab" onclick="showTab('fulltable',this)">📋 Full Data</button>
+</div>
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="panel active">
+  <div class="note"><strong>⚠️ Methodology:</strong> Both FY 2023/24 and FY 2024/25 OSR include the Facilities Improvement Fund (FIF) under the 2023 Act. Pre-2023/24 data is ordinary OSR only. The 62.6% figure cited in media compares FY24/25 total vs FY23/24 ordinary OSR — apples to oranges. True total OSR growth FY23/24→FY24/25 is <strong>+14.2%</strong>. FY24/25 non-confirmed county values are estimated from OCOB Aug 2025 report (†).</div>
+  <div class="grid2">
+    <div class="card" style="grid-column:1/-1">
+      <h3>Total County OSR vs Target vs Equitable Share (Ksh Billions) — 6-Year Trend</h3>
+      <canvas id="c_trend" height="85"></canvas>
+    </div>
+    <div class="card">
+      <h3>OSR as % of Total County Revenue — National Average</h3>
+      <canvas id="c_pct" height="160"></canvas>
+    </div>
+    <div class="card">
+      <h3>Top 10 OSR Counties — FY 2024/25 (Ksh Billions)</h3>
+      <canvas id="c_top10" height="160"></canvas>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Revenue Mix — FY 2024/25 (National)</h3>
+      <canvas id="c_pie" height="160"></canvas>
+    </div>
+    <div class="card">
+      <h3>OSR Growth — FY23/24→24/25 YoY Change by County (Top &amp; Bottom 10)</h3>
+      <canvas id="c_yoy" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="tab-map" class="panel">
+  <div class="note"><strong>🗺️ Choropleth Map:</strong> Counties colour-coded by OSR amount. Hover for details, click to zoom. Toggle year using the selector. Boundary data: public domain Kenya counties GeoJSON.</div>
+  <div class="ctrl" style="margin-bottom:12px">
+    <select id="mapYrSel" onchange="updateMapLayer()">
+      <option value="2024/25">FY 2024/25</option>
+      <option value="2023/24">FY 2023/24</option>
+      <option value="2022/23">FY 2022/23</option>
+      <option value="2021/22">FY 2021/22</option>
+      <option value="2019/20">FY 2019/20</option>
+    </select>
+    <select id="mapMetric" onchange="updateMapLayer()">
+      <option value="osr">By OSR Amount</option>
+      <option value="pct">By OSR % of Budget</option>
+    </select>
+    <div class="map-legend" id="mapLegend"></div>
+  </div>
+  <div class="map-wrap">
+    <div id="kenyaMap" style="height:570px;border-radius:10px;border:1px solid var(--border)"></div>
+    <div id="mapLoadMsg">⏳ Loading county boundaries…</div>
+  </div>
+</div>
+
+<!-- REGIONS -->
+<div id="tab-regions" class="panel">
+  <div class="note"><strong>Regional Groupings</strong> follow Kenya's 8 former administrative regions. FY 2024/25 data used. OSR figures in Ksh Millions.</div>
+  <div class="card">
+    <h3>Regional OSR Comparison — FY 2024/25 (Ksh Millions)</h3>
+    <canvas id="c_region" height="100"></canvas>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Regional OSR Share (%) — FY 2024/25</h3>
+      <canvas id="c_regpie" height="180"></canvas>
+    </div>
+    <div class="card">
+      <h3>Regional Self-Sufficiency Score (OSR ÷ Est. Total Budget)</h3>
+      <canvas id="c_regsus" height="180"></canvas>
+    </div>
+  </div>
+  <div id="regionCards" class="grid3" style="margin-top:16px"></div>
+</div>
+
+<!-- RANKINGS -->
+<div id="tab-rankings" class="panel">
+  <div class="ctrl">
+    <input type="text" id="srch" placeholder="🔍 Search county…" oninput="filterRank()">
+    <select id="ftier" onchange="filterRank()">
+      <option value="">All Tiers</option>
+      <option value="T1">Top Tier (≥3B)</option>
+      <option value="T2">Mid-High (1–3B)</option>
+      <option value="T3">Mid (500M–1B)</option>
+      <option value="T4">Lower (&lt;500M)</option>
+    </select>
+    <select id="freg" onchange="filterRank()">
+      <option value="">All Regions</option>
+      <option>Nairobi</option><option>Central</option><option>Coast</option>
+      <option>Eastern</option><option>North Eastern</option><option>Nyanza</option>
+      <option>Rift Valley</option><option>Western</option>
+    </select>
+    <button class="btn g" onclick="dlCSV()">⬇ Download CSV</button>
+  </div>
+  <div class="tbl-wrap">
+    <table><thead><tr>
+      <th>#</th><th>County</th><th>Region</th><th>Tier</th>
+      <th class="r">FY19/20</th><th class="r">FY20/21</th><th class="r">FY21/22</th>
+      <th class="r">FY22/23</th><th class="r">FY23/24</th><th class="r">FY24/25</th>
+      <th class="r">5yr CAGR</th><th class="r">OSR/Bud%</th><th>Trend</th>
+    </tr></thead>
+    <tbody id="rankBody"></tbody></table>
+  </div>
+</div>
+
+<!-- SUSTAINABILITY -->
+<div id="tab-sustainability" class="panel">
+  <div class="verdict v-red">
+    <strong style="color:var(--rose);font-size:.84rem">🔴 National Verdict: County Governments Remain Fiscally Unsustainable</strong><br>
+    <span style="font-size:.75rem;color:#fca5a5">OSR covers only <strong>13.7%</strong> of total county revenue in FY 2024/25. Equitable share (~82%) remains the dominant financing source. At the current adjusted CAGR of 5–6% (excluding FIF structural shift), and with the national budget growing ~8%/yr, the OSR-to-budget ratio risks <em>declining</em> in real terms. Kenya's CRA estimates counties could raise Ksh 260.6B if all instruments were fully utilised. Only 3 of 47 counties are currently viable (OSR ≥ 30% of budget).</span>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Sustainability Score by County — FY 2024/25 (OSR % of Est. Budget)</h3>
+      <canvas id="c_sus" height="370"></canvas>
+    </div>
+    <div class="card">
+      <h3>Projected Year to Reach 30% OSR/Budget — by County</h3>
+      <div class="note" style="margin-top:4px"><strong>Method:</strong> OSR projected at each county's 5-yr CAGR; budget grows at 8%/yr. "Never" = OSR CAGR ≤ budget growth rate.</div>
+      <canvas id="c_proj" height="330"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <h3>County-Level Sustainability Scorecard</h3>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>#</th><th>County</th><th class="r">OSR/Budget%</th><th class="r">5yr CAGR</th>
+      <th>Status</th><th>Est. Year to 30%</th><th>Assessment</th>
+    </tr></thead><tbody id="susBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div id="tab-budget" class="panel">
+  <div class="note"><strong>Budget Financing:</strong> Three main streams — (1) Equitable Share (~82%), (2) Own Source Revenue (~14%), (3) Conditional Grants (~7%). FY 2024/25 equitable share total: Ksh 387B.</div>
+  <div class="card">
+    <h3>National County Budget Financing Mix — 6-Year Stacked View (Ksh Billions)</h3>
+    <canvas id="c_stack" height="100"></canvas>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>OSR as % of Total Approved Budget — National Trend</h3>
+      <canvas id="c_osrpct" height="160"></canvas>
+    </div>
+    <div class="card">
+      <h3>Equitable Share Dependency — Most &amp; Least Dependent Counties (FY 2024/25)</h3>
+      <canvas id="c_eqdep" height="160"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Per-County Revenue Financing — FY 2024/25 (Estimated, Ksh Millions)</h3>
+    <div class="tbl-wrap"><table><thead><tr>
+      <th>#</th><th>County</th>
+      <th class="r">OSR (M)</th><th class="r">Eq. Share (M)</th>
+      <th class="r">Grants (M)</th><th class="r">Total Budget (M)</th>
+      <th class="r">OSR % of Bud</th><th>Dependency</th>
+    </tr></thead><tbody id="budgetBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- FULL TABLE -->
+<div id="tab-fulltable" class="panel">
+  <div class="ctrl">
+    <button class="btn g" onclick="dlCSV()">⬇ Download Full CSV (47 Counties × 6 Years)</button>
+    <span style="font-size:.7rem;color:var(--muted)">† = estimated from OCOB national totals | All values in Ksh Millions</span>
+  </div>
+  <div class="tbl-wrap"><table><thead><tr>
+    <th>County</th><th>Region</th>
+    <th class="r">FY 19/20</th><th class="r">FY 20/21</th><th class="r">FY 21/22</th>
+    <th class="r">FY 22/23</th><th class="r">FY 23/24</th><th class="r">FY 24/25</th>
+    <th class="r">5yr CAGR</th><th class="r">OSR/Budget</th>
+  </tr></thead><tbody id="fullBody"></tbody></table></div>
+  <div style="margin-top:10px;font-size:.68rem;color:var(--muted);padding:8px 0">
+    Sources: OCOB Annual County Governments Budget Implementation Review Reports (FY 2019/20–2024/25). FY 2024/25 per-county data verified for top counties; remaining are estimated from national totals (OCOB Aug 2025).<br>
+    Equitable share: FY19/20 Ksh 316.5B | FY20/21 Ksh 316.5B | FY21/22 Ksh 350B | FY22/23 Ksh 370B | FY23/24 Ksh 370B | FY24/25 Ksh 387B.<br>
+    OSR targets: FY19/20 Ksh 53.9B | FY20/21 Ksh 53.7B | FY21/22 Ksh 53.0B | FY22/23 Ksh 54.0B | FY23/24 Ksh 80.9B | FY24/25 Ksh 87.7B.<br>
+    Prepared by: Mark Njoroge Okello, CPA — Head of Finance–Africa, Medtronic LABS | February 2026
+  </div>
+</div>
+
+<div style="padding:8px 28px;font-size:.66rem;color:#334155;background:#060b14;border-top:1px solid #1a2540">
+  © 2026 Mark Njoroge Okello, CPA | Medtronic LABS Africa | Data: OCOB Annual Reports. † Estimated. Not for policy use without verification against primary OCOB reports.
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const FYS = ["2019/20","2020/21","2021/22","2022/23","2023/24","2024/25"];
+
+const NAT_OSR = [40300,34440,35910,37810,58950,67300];
+const NAT_TGT = [53860,53660,53000,54000,80940,87670];
+const NAT_EQ  = [316500,316500,350000,370000,370000,387000];
+const NAT_GR  = [22000,22000,25000,28000,35970,38000];
+const NAT_BUD = [376000,385000,430000,480000,562000,620000];
+
+const REGIONS = {
+  "Nairobi":["Nairobi"],
+  "Central":["Kiambu","Murang'a","Nyandarua","Nyeri","Kirinyaga"],
+  "Coast":["Mombasa","Kwale","Kilifi","Tana River","Lamu","Taita Taveta"],
+  "Eastern":["Machakos","Makueni","Kitui","Embu","Meru","Tharaka Nithi"],
+  "North Eastern":["Garissa","Wajir","Mandera"],
+  "Nyanza":["Kisumu","Siaya","Homa Bay","Migori","Kisii","Nyamira"],
+  "Rift Valley":["Turkana","West Pokot","Samburu","Trans Nzoia","Uasin Gishu","Elgeyo-Marakwet","Nandi","Baringo","Laikipia","Nakuru","Narok","Kajiado","Kericho","Bomet"],
+  "Western":["Kakamega","Vihiga","Bungoma","Busia"]
+};
+const countyRegion={};
+for(const [r,cs] of Object.entries(REGIONS)) cs.forEach(c=>countyRegion[c]=r);
+
+// FY 2023/24 OSR (verified, OCOB)
+const D2324=[
+  {c:"Nairobi",v:12542},{c:"Mombasa",v:5585},{c:"Narok",v:4754},
+  {c:"Kiambu",v:4576},{c:"Nakuru",v:3321},{c:"Machakos",v:1549},
+  {c:"Kisumu",v:1444},{c:"Uasin Gishu",v:1421},{c:"Nyeri",v:1408},
+  {c:"Kakamega",v:1348},{c:"Kilifi",v:1209},{c:"Homa Bay",v:1200},
+  {c:"Kisii",v:1180},{c:"Bungoma",v:1121},{c:"Murang'a",v:1117},
+  {c:"Laikipia",v:1061},{c:"Kajiado",v:1048},{c:"Makueni",v:1045},
+  {c:"Meru",v:962},{c:"Kericho",v:842},{c:"Embu",v:746},
+  {c:"Kirinyaga",v:651},{c:"Nandi",v:631},{c:"Siaya",v:611},
+  {c:"Turkana",v:531},{c:"Kitui",v:517},{c:"Nyandarua",v:516},
+  {c:"Migori",v:513},{c:"Trans Nzoia",v:477},{c:"Taita Taveta",v:461},
+  {c:"Kwale",v:427},{c:"Tharaka Nithi",v:417},{c:"Baringo",v:378},
+  {c:"Nyamira",v:370},{c:"Busia",v:369},{c:"Vihiga",v:338},
+  {c:"Isiolo",v:285},{c:"Samburu",v:267},{c:"Elgeyo-Marakwet",v:259},
+  {c:"Garissa",v:249},{c:"Bomet",v:239},{c:"Lamu",v:209},
+  {c:"West Pokot",v:185},{c:"Mandera",v:168},{c:"Wajir",v:165},
+  {c:"Marsabit",v:145},{c:"Tana River",v:93}
+];
+
+// FY 2024/25 OSR — top 6 & bottom 3 OCOB Aug 2025; remainder estimated
+const D2425=[
+  {c:"Nairobi",v:13520,conf:true},{c:"Narok",v:5670,conf:true},{c:"Mombasa",v:5130,conf:true},
+  {c:"Kiambu",v:5060,conf:true},{c:"Nakuru",v:3650,conf:true},{c:"Kisumu",v:2460,conf:true},
+  {c:"Kisii",v:1913},{c:"Nyeri",v:1876},{c:"Uasin Gishu",v:1820},
+  {c:"Kilifi",v:1680},{c:"Meru",v:1503},{c:"Makueni",v:1480},
+  {c:"Murang'a",v:1460},{c:"Homa Bay",v:1380},{c:"Laikipia",v:1360},
+  {c:"Kericho",v:1210},{c:"Kakamega",v:1020},{c:"Embu",v:1008},
+  {c:"Machakos",v:908},{c:"Kirinyaga",v:882},{c:"Nandi",v:790},
+  {c:"Bungoma",v:768},{c:"Turkana",v:664},{c:"Kitui",v:648},
+  {c:"Nyandarua",v:646},{c:"Migori",v:640},{c:"Trans Nzoia",v:598},
+  {c:"Kajiado",v:578},{c:"Kwale",v:536},{c:"Tharaka Nithi",v:524},
+  {c:"Baringo",v:474},{c:"Nyamira",v:463},{c:"Busia",v:461},
+  {c:"Vihiga",v:440},{c:"Garissa",v:373},{c:"Samburu",v:362},
+  {c:"Elgeyo-Marakwet",v:342},{c:"Siaya",v:287},{c:"Bomet",v:285},
+  {c:"Taita Taveta",v:296},{c:"Lamu",v:249},{c:"Wajir",v:242},
+  {c:"Mandera",v:258},{c:"West Pokot",v:220},{c:"Isiolo",v:216,conf:true},
+  {c:"Tana River",v:203,conf:true},{c:"Marsabit",v:185,conf:true}
+];
+
+const CONFIRMED={
+  "Nairobi":{"2022/23":8044,"2021/22":6399,"2019/20":10240},
+  "Mombasa":{"2019/20":3710,"2021/22":2500,"2022/23":3200},
+  "Narok":{"2022/23":3000,"2021/22":1300,"2019/20":3120},
+  "Kiambu":{"2022/23":3600,"2021/22":3060,"2019/20":2740},
+  "Nakuru":{"2019/20":2800,"2022/23":3120},
+  "Machakos":{"2019/20":1550,"2022/23":1550},
+  "Kajiado":{"2019/20":1070,"2022/23":900},
+  "Homa Bay":{"2022/23":491,"2020/21":146},
+  "Wajir":{"2021/22":43,"2019/20":80}
+};
+
+const SF=yr=>NAT_OSR[FYS.indexOf(yr)]/NAT_OSR[4];
+
+function getOSR(county,yr){
+  if(yr==="2024/25") return D2425.find(x=>x.c===county)?.v||null;
+  if(yr==="2023/24") return D2324.find(x=>x.c===county)?.v||null;
+  const conf=CONFIRMED[county];
+  if(conf&&conf[yr]!==undefined) return conf[yr];
+  const base=D2324.find(x=>x.c===county)?.v;
+  return base?Math.round(base*SF(yr)):null;
+}
+
+function isConfirmed(county,yr){
+  if(yr==="2023/24") return true;
+  if(yr==="2024/25") return !!(D2425.find(x=>x.c===county)?.conf);
+  return !!(CONFIRMED[county]&&CONFIRMED[county][yr]!==undefined);
+}
+
+const COUNTIES=D2324.map(d=>d.c);
+
+const EQ_SHARE={
+  "Nairobi":20180,"Nakuru":13670,"Turkana":13230,"Kiambu":13270,"Kakamega":12980,
+  "Kilifi":12110,"Mandera":11720,"Wajir":11300,"Meru":10990,"Bungoma":10670,
+  "Kisumu":10250,"Garissa":9940,"Machakos":9630,"Kajiado":9420,"Narok":9210,
+  "Mombasa":9000,"Trans Nzoia":8790,"Kisii":8580,"Homa Bay":8370,"Migori":8270,
+  "West Pokot":8160,"Siaya":8060,"Laikipia":7950,"Bomet":7850,"Nandi":7750,
+  "Uasin Gishu":7640,"Nyeri":7540,"Kericho":7430,"Baringo":7220,"Embu":7120,
+  "Tana River":7010,"Makueni":6910,"Murang'a":6800,"Marsabit":6700,"Nyandarua":6590,
+  "Kwale":6490,"Kitui":6390,"Samburu":6170,"Isiolo":6070,"Taita Taveta":5970,
+  "Vihiga":5860,"Nyamira":5760,"Elgeyo-Marakwet":5650,"Lamu":5020,"Kirinyaga":4920,
+  "Tharaka Nithi":4810,"Busia":4710
+};
+
+const fullData=COUNTIES.map(c=>{
+  const row={county:c,region:countyRegion[c]||"Unknown"};
+  FYS.forEach(y=>{row[y]=getOSR(c,y);});
+  return row;
+});
+
+function cagr(v0,v1,n){return v0&&v1&&v0>0?((Math.pow(v1/v0,1/n)-1)*100):null;}
+
+const BUD_GROWTH=0.08;
+
+function estBudget(county){
+  const osr=getOSR(county,"2024/25");
+  const eq=EQ_SHARE[county]||7000;
+  const gr=Math.round((osr+eq)*0.09);
+  return osr+eq+gr;
+}
+
+function osrPctBudget(county){
+  const osr=getOSR(county,"2024/25");
+  const bud=estBudget(county);
+  return bud>0?(osr/bud*100):0;
+}
+
+function projYear(county){
+  const osr0=getOSR(county,"2024/25");
+  const osr5ago=getOSR(county,"2019/20");
+  const c=cagr(osr5ago,osr0,5);
+  if(!c||c<=0) return "Never (negative growth)";
+  const r=c/100;
+  if(r<=BUD_GROWTH) return "Never (OSR CAGR < Budget Growth)";
+  const bud0=estBudget(county);
+  for(let n=1;n<=50;n++){
+    const pO=osr0*Math.pow(1+r,n);
+    const pB=bud0*Math.pow(1+BUD_GROWTH,n);
+    if(pO/pB*100>=30) return 2025+n;
+  }
+  return "2075+";
+}
+
+function tier(v){
+  if(v>=3000) return{t:"T1",l:"≥3B",cls:"b1"};
+  if(v>=1000) return{t:"T2",l:"1–3B",cls:"b2"};
+  if(v>=500)  return{t:"T3",l:"500M–1B",cls:"b3"};
+  return{t:"T4",l:"<500M",cls:"b4"};
+}
+
+// ============================================================
+// CHART HELPERS
+// ============================================================
+const PCOLS=["#2563eb","#0891b2","#059669","#d97706","#dc2626","#7c3aed","#0d9488","#b45309",
+             "#1d4ed8","#065f46","#92400e","#881337","#4c1d95","#134e4a"];
+
+function mkLine(id,labels,datasets,opts={}){
+  const ctx=document.getElementById(id).getContext("2d");
+  new Chart(ctx,{type:"line",data:{labels,datasets},options:{
+    responsive:true,
+    plugins:{legend:{labels:{color:"#e2e8f0",font:{size:10}}}},
+    scales:{
+      y:{ticks:{color:"#94a3b8",...(opts.ytick||{})},grid:{color:"#1e293b"}},
+      x:{ticks:{color:"#94a3b8"},grid:{color:"#1e293b"}}
+    }
+  }});
+}
+function mkBar(id,labels,datasets,opts={}){
+  const ctx=document.getElementById(id).getContext("2d");
+  new Chart(ctx,{type:"bar",data:{labels,datasets},options:{
+    responsive:true,indexAxis:opts.horiz?"y":"x",
+    plugins:{legend:{labels:{color:"#e2e8f0",font:{size:10}}}},
+    scales:{
+      y:{ticks:{color:"#94a3b8",...(opts.ytick||{})},grid:{color:"#1e293b"},stacked:!!opts.stacked},
+      x:{ticks:{color:"#94a3b8",...(opts.xtick||{})},grid:{color:"#334155"},stacked:!!opts.stacked}
+    }
+  }});
+}
+function mkDoughnut(id,labels,data,colors){
+  const ctx=document.getElementById(id).getContext("2d");
+  new Chart(ctx,{type:"doughnut",data:{labels,datasets:[{data,backgroundColor:colors,borderColor:"#0a0f1e",borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{labels:{color:"#e2e8f0",font:{size:10}}}}}});
+}
+
+// ============================================================
+// OVERVIEW
+// ============================================================
+function initOverview(){
+  mkLine("c_trend",FYS,[
+    {label:"OSR Collected (Ksh B)",data:NAT_OSR.map(v=>+(v/1000).toFixed(2)),borderColor:"#38bdf8",backgroundColor:"rgba(56,189,248,.1)",fill:true,tension:.35,borderWidth:3,pointRadius:5},
+    {label:"OSR Target (Ksh B)",data:NAT_TGT.map(v=>+(v/1000).toFixed(2)),borderColor:"#fbbf24",borderDash:[6,4],tension:.35,borderWidth:2,pointRadius:4,fill:false},
+    {label:"Equitable Share (Ksh B)",data:NAT_EQ.map(v=>+(v/1000).toFixed(1)),borderColor:"#f87171",tension:.35,borderWidth:2,pointRadius:4,fill:false}
+  ],{ytick:{callback:v=>v+"B"}});
+
+  const pctData=FYS.map((_,i)=>+(NAT_OSR[i]/(NAT_OSR[i]+NAT_EQ[i]+NAT_GR[i])*100).toFixed(1));
+  mkBar("c_pct",FYS,[{label:"OSR as % of County Revenue",data:pctData,backgroundColor:pctData.map(v=>v>15?"#4ade80":v>10?"#fbbf24":"#f87171"),borderRadius:6}]);
+
+  const top10=D2425.sort((a,b)=>b.v-a.v).slice(0,10);
+  mkBar("c_top10",top10.map(d=>d.c),[{label:"OSR (Ksh B)",data:top10.map(d=>+(d.v/1000).toFixed(3)),backgroundColor:PCOLS.slice(0,10),borderRadius:5}],{horiz:true,xtick:{callback:v=>v+"B"}});
+
+  const restsum=D2425.slice(5).reduce((s,d)=>s+d.v,0);
+  mkDoughnut("c_pie",["Nairobi","Narok","Mombasa","Kiambu","Nakuru","Kisumu","Other 41 OSR","Equitable Share","Cond. Grants"],
+    [13520,5670,5130,5060,3650,2460,restsum-2460,387000,38000],
+    ["#1d4ed8","#0369a1","#0891b2","#059669","#16a34a","#0d9488","#374151","#dc2626","#f59e0b"]);
+
+  // YoY change FY23/24→24/25
+  const yoyData=COUNTIES.map(c=>{
+    const v0=getOSR(c,"2023/24"),v1=getOSR(c,"2024/25");
+    return{c,yoy:v0&&v1?((v1-v0)/v0*100):null};
+  }).filter(x=>x.yoy!==null).sort((a,b)=>b.yoy-a.yoy);
+  const top5y=yoyData.slice(0,5), bot5y=yoyData.slice(-5);
+  const comb=[...top5y,...bot5y];
+  mkBar("c_yoy",comb.map(x=>x.c),[{label:"YoY Change %",data:comb.map(x=>+x.yoy.toFixed(1)),backgroundColor:comb.map(x=>x.yoy>0?"#4ade80":"#f87171"),borderRadius:5}],{xtick:{callback:v=>v+"%"}});
+}
+
+// ============================================================
+// MAP
+// ============================================================
+let leafletMap,geoLayer;
+
+const OSR_BREAKS_AMT=[5000,2000,1000,500,200,0];
+const OSR_COLORS=['#1e3a8a','#2563eb','#0891b2','#0d9488','#16a34a','#dc2626'];
+const PCT_BREAKS=[30,20,15,10,5,0];
+const PCT_COLORS=['#15803d','#4ade80','#fbbf24','#f97316','#ef4444','#7f1d1d'];
+
+function getOSRColor(v){
+  if(!v&&v!==0) return '#374151';
+  for(let i=0;i<OSR_BREAKS_AMT.length;i++) if(v>=OSR_BREAKS_AMT[i]) return OSR_COLORS[i];
+  return '#374151';
+}
+function getPctColor(v){
+  if(!v&&v!==0) return '#374151';
+  for(let i=0;i<PCT_BREAKS.length;i++) if(v>=PCT_BREAKS[i]) return PCT_COLORS[i];
+  return '#374151';
+}
+
+function normName(s){
+  return (s||'').toLowerCase().replace(/['\u2019\u2018\-_\.]/g,'').replace(/\s+/g,' ').trim();
+}
+const normMap={};
+COUNTIES.forEach(c=>{ normMap[normName(c)]=c; });
+
+function matchCounty(props){
+  const raw=props.COUNTY_NAM||props.NAME_1||props.NAME||props.county_name||props.County||props.COUNTY||'';
+  const n=normName(raw);
+  if(normMap[n]) return normMap[n];
+  // Fuzzy: try startsWith
+  for(const [k,v] of Object.entries(normMap)){
+    if(k.startsWith(n)||n.startsWith(k)) return v;
+  }
+  return null;
+}
+
+function buildMapLegend(){
+  const metric=document.getElementById('mapMetric').value;
+  const breaks=metric==='osr'?OSR_BREAKS_AMT:PCT_BREAKS;
+  const colors=metric==='osr'?OSR_COLORS:PCT_COLORS;
+  const labels=metric==='osr'
+    ?['≥5B','2–5B','1–2B','500M–1B','200–500M','<200M']
+    :['≥30%','20–30%','15–20%','10–15%','5–10%','<5%'];
+  document.getElementById('mapLegend').innerHTML=
+    labels.map((l,i)=>`<span class="leg-item"><span class="leg-box" style="background:${colors[i]}"></span>${l}</span>`).join('');
+}
+
+const GEO_URLS=[
+  'https://raw.githubusercontent.com/mikekaminski25/Kenya-Counties/master/ke_counties.geojson',
+  'https://raw.githubusercontent.com/deldersveld/topojson/master/countries/kenya/kenya-counties.json'
+];
+
+let cachedGeo=null;
+
+function renderMapLayer(yr){
+  const metric=document.getElementById('mapMetric').value;
+  buildMapLegend();
+
+  const doRender=geo=>{
+    if(geoLayer) leafletMap.removeLayer(geoLayer);
+    geoLayer=L.geoJSON(geo,{
+      style:feature=>{
+        const county=matchCounty(feature.properties);
+        let fillColor='#374151';
+        if(county){
+          if(metric==='osr'){
+            const v=getOSR(county,yr);
+            fillColor=getOSRColor(v);
+          } else {
+            const sp=osrPctBudget(county);
+            fillColor=getPctColor(sp);
+          }
+        }
+        return{fillColor,fillOpacity:.75,color:'#0a0f1e',weight:1};
+      },
+      onEachFeature:(feature,layer)=>{
+        const county=matchCounty(feature.properties);
+        const v=county?getOSR(county,yr):null;
+        const vprev=county?getOSR(county,yr==='2024/25'?'2023/24':'2022/23'):null;
+        const chg=v&&vprev?(((v-vprev)/vprev)*100).toFixed(1):null;
+        const sp=county?osrPctBudget(county).toFixed(1):null;
+        const dispName=county||(feature.properties.COUNTY_NAM||feature.properties.NAME_1||feature.properties.NAME||'Unknown');
+        layer.on({
+          mouseover:e=>{e.target.setStyle({fillOpacity:.95,weight:2.5,color:'#38bdf8'});e.target.openPopup();},
+          mouseout:e=>{geoLayer.resetStyle(e.target);e.target.closePopup();},
+          click:e=>{leafletMap.fitBounds(e.target.getBounds(),{padding:[40,40]});}
+        });
+        layer.bindPopup(`<div style="min-width:175px;line-height:1.5">
+          <div style="font-weight:700;font-size:.88rem;color:#38bdf8;margin-bottom:4px">${dispName}</div>
+          <div style="font-size:.78rem">FY ${yr} OSR: <strong>${v?'Ksh '+v.toLocaleString()+'M':'N/A'}</strong></div>
+          ${chg?`<div style="font-size:.74rem;color:${+chg>=0?'#4ade80':'#f87171'}">${+chg>=0?'▲':'▼'} ${Math.abs(chg)}% vs prev year</div>`:''}
+          ${sp?`<div style="font-size:.74rem;color:#94a3b8">OSR/Budget: ${sp}%</div>`:''}
+          ${county?`<div style="font-size:.7rem;color:#64748b;margin-top:2px">${countyRegion[county]||''} Region · ${tier(v||0).l}</div>`:''}
+        </div>`,{className:'leaflet-dark-popup'});
+      }
+    }).addTo(leafletMap);
+    document.getElementById('mapLoadMsg').style.display='none';
+  };
+
+  if(cachedGeo){doRender(cachedGeo);return;}
+
+  document.getElementById('mapLoadMsg').style.display='block';
+
+  fetch(GEO_URLS[0])
+    .then(r=>{
+      if(!r.ok) throw new Error('primary failed');
+      return r.json();
+    })
+    .then(data=>{
+      // Check if it's TopoJSON
+      if(data.type==='Topology'){
+        // Convert basic topology — use feature collection from objects
+        const obj=Object.values(data.objects)[0];
+        // Simplified: just note it loaded but can't render TopoJSON without library
+        throw new Error('TopoJSON not supported without topojson lib');
+      }
+      cachedGeo=data;
+      doRender(data);
+    })
+    .catch(()=>{
+      // Fallback: Try alternative approach with circle markers
+      document.getElementById('mapLoadMsg').style.display='none';
+      renderCircleMarkers(yr,metric);
+    });
+}
+
+// Fallback: county centroids as circle markers
+const CENTROIDS={
+  "Nairobi":[1.2921,36.8219],"Mombasa":[-4.0435,39.6682],"Kwale":[-4.1731,39.4527],
+  "Kilifi":[-3.5107,39.9093],"Tana River":[-1.0173,40.1076],"Lamu":[-2.2686,40.9020],
+  "Taita Taveta":[-3.4042,38.4953],"Garissa":[-0.4532,39.6461],"Wajir":[1.7471,40.0573],
+  "Mandera":[3.5966,41.8670],"Marsabit":[2.3284,37.9892],"Isiolo":[0.9044,38.0002],
+  "Meru":[0.3554,37.9368],"Tharaka Nithi":[-0.2987,37.9320],"Embu":[-0.5347,37.4500],
+  "Kitui":[-1.3667,38.0103],"Machakos":[-1.5177,37.2634],"Makueni":[-2.2587,37.8942],
+  "Nyandarua":[-0.1879,36.3511],"Nyeri":[-0.4227,36.9479],"Kirinyaga":[-0.5500,37.2667],
+  "Murang'a":[-0.7167,37.1500],"Kiambu":[-1.0310,36.8262],"Turkana":[3.1218,35.5976],
+  "West Pokot":[1.6200,35.3900],"Samburu":[1.0000,37.0000],"Trans Nzoia":[1.0570,34.9500],
+  "Uasin Gishu":[0.5155,35.2699],"Elgeyo-Marakwet":[0.8000,35.5000],"Nandi":[0.2000,35.1000],
+  "Baringo":[0.8000,36.0000],"Laikipia":[0.2000,36.8000],"Nakuru":[-0.3031,36.0800],
+  "Narok":[-1.0780,35.8700],"Kajiado":[-1.8520,36.7820],"Kericho":[-0.3687,35.2863],
+  "Bomet":[-0.7863,35.3420],"Kakamega":[0.2827,34.7519],"Vihiga":[0.0814,34.7198],
+  "Bungoma":[0.5635,34.5573],"Busia":[0.4632,34.1111],"Siaya":[0.0609,34.2422],
+  "Kisumu":[-0.1022,34.7617],"Homa Bay":[-0.5269,34.4571],"Migori":[-1.0634,34.4731],
+  "Kisii":[-0.6817,34.7667],"Nyamira":[-0.5667,34.9333]
+};
+
+function renderCircleMarkers(yr,metric){
+  if(geoLayer) leafletMap.removeLayer(geoLayer);
+  const markers=[];
+  COUNTIES.forEach(county=>{
+    const ll=CENTROIDS[county];
+    if(!ll) return;
+    const v=getOSR(county,yr);
+    const sp=osrPctBudget(county);
+    const color=metric==='osr'?getOSRColor(v):getPctColor(sp);
+    const radius=v?Math.max(6,Math.min(30,v/280)):5;
+    const m=L.circleMarker(ll,{
+      radius,fillColor:color,fillOpacity:.8,color:'#0a0f1e',weight:1
+    });
+    const vprev=getOSR(county,yr==='2024/25'?'2023/24':'2022/23');
+    const chg=v&&vprev?(((v-vprev)/vprev)*100).toFixed(1):null;
+    m.bindPopup(`<div style="min-width:165px;line-height:1.5">
+      <div style="font-weight:700;font-size:.88rem;color:#38bdf8;margin-bottom:4px">${county}</div>
+      <div style="font-size:.78rem">FY ${yr} OSR: <strong>Ksh ${v?v.toLocaleString():'?'}M</strong></div>
+      ${chg?`<div style="font-size:.74rem;color:${+chg>=0?'#4ade80':'#f87171'}">${+chg>=0?'▲':'▼'} ${Math.abs(chg)}% YoY</div>`:''}
+      <div style="font-size:.74rem;color:#94a3b8">OSR/Budget: ${sp.toFixed(1)}%</div>
+      <div style="font-size:.7rem;color:#64748b">${countyRegion[county]||''} · ${tier(v||0).l}</div>
+    </div>`);
+    m.on({
+      mouseover:e=>e.target.openPopup(),
+      mouseout:e=>e.target.closePopup()
+    });
+    markers.push(m);
+  });
+  geoLayer=L.layerGroup(markers).addTo(leafletMap);
+}
+
+function initMap(){
+  if(leafletMap) return;
+  leafletMap=L.map('kenyaMap',{zoomControl:true,attributionControl:true}).setView([0.2,37.8],6);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',{
+    attribution:'© <a href="https://www.openstreetmap.org">OpenStreetMap</a> © <a href="https://carto.com">CARTO</a>',
+    maxZoom:10
+  }).addTo(leafletMap);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png',{maxZoom:10}).addTo(leafletMap);
+  renderMapLayer('2024/25');
+}
+
+function updateMapLayer(){
+  const yr=document.getElementById('mapYrSel').value;
+  if(!leafletMap) return;
+  renderMapLayer(yr);
+}
+
+// ============================================================
+// REGIONS
+// ============================================================
+function initRegions(){
+  const regNames=Object.keys(REGIONS);
+  const regOSR=regNames.map(r=>REGIONS[r].reduce((s,c)=>{const d=D2425.find(x=>x.c===c);return s+(d?d.v:0);},0));
+  const regBud=regNames.map(r=>REGIONS[r].reduce((s,c)=>s+estBudget(c),0));
+  const regSus=regNames.map((r,i)=>+(regOSR[i]/regBud[i]*100).toFixed(1));
+
+  mkBar("c_region",regNames,[{label:"Total OSR (Ksh M)",data:regOSR,backgroundColor:PCOLS,borderRadius:6}],{xtick:{callback:v=>v.toLocaleString()}});
+  mkDoughnut("c_regpie",regNames,regOSR,PCOLS);
+  mkBar("c_regsus",regNames,[{label:"OSR Self-Sufficiency %",data:regSus,backgroundColor:regSus.map(v=>v>=30?"#4ade80":v>=15?"#fbbf24":"#f87171"),borderRadius:6}],{horiz:true});
+
+  const rc=document.getElementById("regionCards");
+  rc.innerHTML=regNames.map((r,i)=>{
+    const cs=REGIONS[r];
+    const topC=cs.reduce((a,c)=>{const d=D2425.find(x=>x.c===c);return(!a||((d?.v||0)>(D2425.find(x=>x.c===a)?.v||0)))?c:a;},null);
+    const topV=D2425.find(x=>x.c===topC)?.v||0;
+    return `<div class="r-card">
+      <h4 style="color:${PCOLS[i]}">${r}</h4>
+      <div class="r-stat">🏘️ <strong>${cs.length}</strong> counties</div>
+      <div class="r-stat">💰 OSR: <strong>Ksh ${(regOSR[i]/1000).toFixed(1)}B</strong></div>
+      <div class="r-stat">📊 Self-Sufficiency: <strong>${regSus[i]}%</strong></div>
+      <div class="r-stat">🏆 Top: <strong>${topC}</strong> (${(topV/1000).toFixed(2)}B)</div>
+      <div class="s-meter"><div class="s-fill" style="width:${Math.min(regSus[i]*3,100)}%;background:${regSus[i]>=30?"#4ade80":regSus[i]>=15?"#fbbf24":"#f87171"}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+// ============================================================
+// RANKINGS
+// ============================================================
+let allRankRows=[];
+function initRankings(){
+  allRankRows=fullData.map((row,i)=>{
+    const v0=row["2019/20"],v1=row["2024/25"];
+    const cg=cagr(v0,v1,5);
+    const t=tier(v1||0);
+    const sp=osrPctBudget(row.county);
+    return{...row,rank:i+1,cag:cg,tierObj:t,osPct:sp};
+  });
+  renderRank(allRankRows);
+}
+function renderRank(rows){
+  document.getElementById("rankBody").innerHTML=rows.map(r=>{
+    const fmt=(v,yr)=>{
+      if(!v) return "<span style='color:#475569'>N/A</span>";
+      const ic=isConfirmed(r.county,yr);
+      return (v/1000).toFixed(3)+(ic?"":"<sup style='color:#f59e0b;font-size:.58rem'>†</sup>");
+    };
+    const cg=r.cag!==null?r.cag.toFixed(1)+"%":"N/A";
+    const cgC=r.cag>15?"#4ade80":r.cag>5?"#fbbf24":r.cag>0?"#e2e8f0":"#f87171";
+    const spC=r.osPct>=30?"#4ade80":r.osPct>=15?"#fbbf24":"#f87171";
+    const vals=FYS.map(y=>r[y]||0);
+    const mxV=Math.max(...vals);
+    const spark=vals.map(v=>`<span style="display:inline-block;width:${Math.max(2,Math.round(v/mxV*16))}px;height:8px;background:rgba(56,189,248,.6);border-radius:2px;margin:0 1px;vertical-align:middle"></span>`).join("");
+    const v24=r["2024/25"];
+    const v23=r["2023/24"];
+    const yoyC=v24&&v23?(v24>v23?"#4ade80":"#f87171"):"#94a3b8";
+    return`<tr>
+      <td style="color:#64748b;font-weight:700">${r.rank}</td>
+      <td style="font-weight:600">${r.county}</td>
+      <td><span class="badge bR">${r.region}</span></td>
+      <td><span class="badge ${r.tierObj.cls}">${r.tierObj.l}</span></td>
+      <td class="r">${fmt(r["2019/20"],"2019/20")}</td>
+      <td class="r">${fmt(r["2020/21"],"2020/21")}</td>
+      <td class="r">${fmt(r["2021/22"],"2021/22")}</td>
+      <td class="r">${fmt(r["2022/23"],"2022/23")}</td>
+      <td class="r">${fmt(r["2023/24"],"2023/24")}</td>
+      <td class="r" style="color:${yoyC}">${fmt(r["2024/25"],"2024/25")}</td>
+      <td class="r" style="color:${cgC}">${cg}</td>
+      <td class="r" style="color:${spC}">${r.osPct.toFixed(1)}%</td>
+      <td>${spark}</td>
+    </tr>`;
+  }).join("");
+}
+function filterRank(){
+  const q=document.getElementById("srch").value.toLowerCase();
+  const t=document.getElementById("ftier").value;
+  const reg=document.getElementById("freg").value;
+  const f=allRankRows.filter(r=>r.county.toLowerCase().includes(q)&&(!t||r.tierObj.t===t)&&(!reg||r.region===reg));
+  renderRank(f);
+}
+
+// ============================================================
+// SUSTAINABILITY
+// ============================================================
+function initSustainability(){
+  const spData=COUNTIES.map(c=>({c,sp:osrPctBudget(c)})).sort((a,b)=>b.sp-a.sp);
+  mkBar("c_sus",spData.map(d=>d.c),[{label:"OSR % of Est. Budget",data:spData.map(d=>+d.sp.toFixed(1)),backgroundColor:spData.map(d=>d.sp>=30?"#4ade80":d.sp>=20?"#a3e635":d.sp>=10?"#fbbf24":"#f87171"),borderRadius:4}],{horiz:true,xtick:{callback:v=>v+"%"}});
+
+  const projData=COUNTIES.map(c=>{
+    const yr=projYear(c);
+    const isNum=typeof yr==="number";
+    return{c,yr:isNum?yr:2080,label:isNum?String(yr):"Never",sp:osrPctBudget(c)};
+  }).sort((a,b)=>a.yr-b.yr).slice(0,20);
+  mkBar("c_proj",projData.map(d=>d.c),[{label:"Est. Year to 30% Threshold",data:projData.map(d=>d.yr),backgroundColor:projData.map(d=>d.yr<=2035?"#4ade80":d.yr<=2050?"#fbbf24":"#f87171"),borderRadius:4}],{horiz:true,xtick:{callback:v=>v>=2080?"Never":v}});
+
+  document.getElementById("susBody").innerHTML=COUNTIES.map((c,i)=>{
+    const sp=osrPctBudget(c);
+    const v0=getOSR(c,"2019/20"),v1=getOSR(c,"2024/25");
+    const cg=cagr(v0,v1,5);
+    const yr=projYear(c);
+    const status=sp>=30?"🟢 Viable":sp>=20?"🟡 Progressing":sp>=10?"🟠 Dependent":"🔴 Highly Dependent";
+    const spC=sp>=30?"#4ade80":sp>=20?"#a3e635":sp>=10?"#fbbf24":"#f87171";
+    const yrStr=typeof yr==="number"?String(yr):yr;
+    const yrC=typeof yr==="number"&&yr<=2040?"#4ade80":typeof yr==="number"&&yr<=2060?"#fbbf24":"#f87171";
+    const assess=typeof yr==="number"&&yr<=2035?"High potential":typeof yr==="number"&&yr<=2050?"Moderate — reforms needed":sp>=10?"Structural reform required":"Critical — aid-dependent";
+    return`<tr>
+      <td style="color:#64748b">${i+1}</td>
+      <td style="font-weight:600">${c}</td>
+      <td class="r" style="color:${spC}">${sp.toFixed(1)}%</td>
+      <td class="r" style="color:${cg&&cg>0?"#4ade80":"#f87171"}">${cg?cg.toFixed(1)+"%":"N/A"}</td>
+      <td>${status}</td>
+      <td style="color:${yrC}">${yrStr}</td>
+      <td style="font-size:.7rem;color:#94a3b8">${assess}</td>
+    </tr>`;
+  }).join("");
+}
+
+// ============================================================
+// BUDGET
+// ============================================================
+function initBudget(){
+  mkBar("c_stack",FYS,[
+    {label:"Equitable Share",data:NAT_EQ.map(v=>+(v/1000).toFixed(1)),backgroundColor:"rgba(239,68,68,.75)",borderRadius:4},
+    {label:"Conditional Grants",data:NAT_GR.map(v=>+(v/1000).toFixed(1)),backgroundColor:"rgba(245,158,11,.75)",borderRadius:4},
+    {label:"Own Source Revenue",data:NAT_OSR.map(v=>+(v/1000).toFixed(1)),backgroundColor:"rgba(56,189,248,.8)",borderRadius:4}
+  ],{stacked:true,ytick:{callback:v=>v+"B"}});
+
+  const pct=FYS.map((_,i)=>+(NAT_OSR[i]/NAT_BUD[i]*100).toFixed(1));
+  mkLine("c_osrpct",FYS,[{label:"OSR as % of Approved Budget",data:pct,borderColor:"#38bdf8",backgroundColor:"rgba(56,189,248,.1)",fill:true,tension:.35,pointRadius:5,borderWidth:2.5}],{ytick:{callback:v=>v+"%"}});
+
+  const depData=COUNTIES.map(c=>{
+    const osr=getOSR(c,"2024/25"),eq=EQ_SHARE[c]||7000;
+    return{c,dep:+(eq/(osr+eq)*100).toFixed(1)};
+  }).sort((a,b)=>a.dep-b.dep);
+  const comb=[...depData.slice(0,5),...depData.slice(-5)];
+  mkBar("c_eqdep",comb.map(d=>d.c),[{label:"Eq. Share Dependency %",data:comb.map(d=>d.dep),backgroundColor:comb.map(d=>d.dep>=90?"#f87171":d.dep>=70?"#fbbf24":"#4ade80"),borderRadius:5}],{xtick:{callback:v=>v+"%"}});
+
+  document.getElementById("budgetBody").innerHTML=COUNTIES.map((c,i)=>{
+    const osr=getOSR(c,"2024/25");
+    const eq=EQ_SHARE[c]||7000;
+    const gr=Math.round((osr+eq)*0.09);
+    const bud=osr+eq+gr;
+    const pct=+(osr/bud*100).toFixed(1);
+    const dep=pct>=30?"Low":pct>=15?"Moderate":pct>=8?"High":"Critical";
+    const depC=pct>=30?"#4ade80":pct>=15?"#a3e635":pct>=8?"#fbbf24":"#f87171";
+    return`<tr>
+      <td style="color:#64748b">${i+1}</td>
+      <td style="font-weight:600">${c}</td>
+      <td class="r" style="color:#38bdf8">${osr.toLocaleString()}</td>
+      <td class="r" style="color:#f87171">${eq.toLocaleString()}</td>
+      <td class="r" style="color:#fbbf24">${gr.toLocaleString()}</td>
+      <td class="r" style="font-weight:700">${bud.toLocaleString()}</td>
+      <td class="r" style="color:${depC}">${pct}%</td>
+      <td><span style="color:${depC};font-size:.73rem;font-weight:700">${dep}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+// ============================================================
+// FULL TABLE
+// ============================================================
+function initFullTable(){
+  document.getElementById("fullBody").innerHTML=fullData.map(row=>{
+    const fmt=(v,yr)=>{
+      if(!v) return "<span style='color:#475569'>N/A</span>";
+      const ic=isConfirmed(row.county,yr);
+      return (v/1000).toFixed(3)+(ic?"":"<sup style='color:#f59e0b;font-size:.58rem'>†</sup>");
+    };
+    const v0=row["2019/20"],v1=row["2024/25"];
+    const cg=cagr(v0,v1,5);
+    const sp=osrPctBudget(row.county);
+    const spC=sp>=30?"#4ade80":sp>=15?"#fbbf24":"#f87171";
+    return`<tr>
+      <td style="font-weight:600">${row.county}</td>
+      <td><span class="badge bR">${row.region}</span></td>
+      <td class="r">${fmt(row["2019/20"],"2019/20")}</td>
+      <td class="r">${fmt(row["2020/21"],"2020/21")}</td>
+      <td class="r">${fmt(row["2021/22"],"2021/22")}</td>
+      <td class="r">${fmt(row["2022/23"],"2022/23")}</td>
+      <td class="r">${fmt(row["2023/24"],"2023/24")}</td>
+      <td class="r" style="color:#38bdf8">${fmt(row["2024/25"],"2024/25")}</td>
+      <td class="r" style="color:${cg&&cg>0?"#4ade80":"#f87171"}">${cg?cg.toFixed(1)+"%":"N/A"}</td>
+      <td class="r" style="color:${spC}">${sp.toFixed(1)}%</td>
+    </tr>`;
+  }).join("");
+}
+
+// ============================================================
+// CSV DOWNLOAD
+// ============================================================
+function dlCSV(){
+  const rows=[
+    ["Kenya County Fiscal Sustainability & OSR Dashboard — 6-Year Data"],
+    ["Prepared by: Mark Njoroge Okello CPA | Head of Finance-Africa, Medtronic LABS | February 2026"],
+    ["Source: OCOB Annual Reports FY 2019/20–2024/25"],[""],
+    ["County","Region","FY 2019/20 (Ksh M)","FY 2020/21 (Ksh M)","FY 2021/22 (Ksh M)",
+     "FY 2022/23 (Ksh M)","FY 2023/24 (Ksh M)","FY 2024/25 (Ksh M)",
+     "5yr CAGR (%)","Est. Eq. Share FY24/25 (Ksh M)","Est. Total Budget FY24/25 (Ksh M)","OSR % of Budget","Est. Year to 30%"],
+    ...fullData.map(r=>{
+      const v0=r["2019/20"],v1=r["2024/25"];
+      const cg=cagr(v0,v1,5);
+      const eq=EQ_SHARE[r.county]||7000;
+      const bud=estBudget(r.county);
+      const sp=osrPctBudget(r.county);
+      const yr=projYear(r.county);
+      return[r.county,r.region,r["2019/20"]||"†",r["2020/21"]||"†",r["2021/22"]||"†",
+             r["2022/23"]||"†",r["2023/24"],r["2024/25"]||"†",
+             cg?cg.toFixed(1):"N/A",eq,bud,sp.toFixed(1)+"%",yr];
+    }),
+    [""],["NATIONAL TOTALS","","40300","34440","35910","37810","58950","67300","","387000","620000","~10.9%","~2040+"]
+  ];
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);
+  a.download="Kenya_County_OSR_Dashboard_FY2019-2025_MNO.csv";
+  a.click();
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+const inited={};
+function showTab(name,el){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("tab-"+name).classList.add("active");
+  if(el) el.classList.add("active");
+  if(!inited[name]){
+    inited[name]=true;
+    if(name==="map") initMap();
+    else if(name==="regions") initRegions();
+    else if(name==="rankings") initRankings();
+    else if(name==="sustainability") initSustainability();
+    else if(name==="budget") initBudget();
+    else if(name==="fulltable") initFullTable();
+  }
+}
+window.onload=()=>{inited["overview"]=true;initOverview();};
+</script>
+</body>
+</html>
